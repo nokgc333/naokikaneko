@@ -29,7 +29,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "naokikaneko.com",
+  title: {
+    default: "naokikaneko.com",
+    template: "%s | naokikaneko.com",
+  },
   description: "Naoki Kaneko | Portfolio Website",
 };
 

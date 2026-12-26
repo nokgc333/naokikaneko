@@ -1,0 +1,8 @@
+.next
+coverage
+node_modules
+public
+content
+package-lock.json
+next-env.d.ts
+*.md

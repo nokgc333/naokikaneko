@@ -1,0 +1,30 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate title
+        shell: bash
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          pattern='^(feat|fix|refactor|test|docs|chore|perf|ci|build)(\([a-z0-9-]+\))?!?: [a-z0-9].*[^.]$'
+          length_ok=true
+          # Dependabot appends "in the <group> group", so its titles skip only the length limit.
+          if [[ "$AUTHOR" != 'dependabot[bot]' ]] && (( ${#TITLE} > 70 )); then length_ok=false; fi
+          if [[ "$length_ok" == false || ! "$TITLE" =~ $pattern ]]; then
+            echo 'Invalid PR title: use type(scope)!: description, with optional scope and !.' >&2
+            echo 'Allowed types: feat, fix, refactor, test, docs, chore, perf, ci, build.' >&2
+            echo 'Use a lowercase letter or digit first, no final period, and at most 70 characters (Dependabot is exempt).' >&2
+            exit 1
+          fi

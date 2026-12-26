@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import RootLayout, { viewport } from "./layout";
+import RootLayout, { metadata, viewport } from "./layout";
 
 const fontOptions = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
@@ -35,6 +35,13 @@ describe("RootLayout", () => {
     const html = renderLayout();
 
     expect(html).toContain("--font-roboto --font-noto --font-mono");
+  });
+
+  it("adds the site name to the title of every page", () => {
+    expect(metadata.title).toEqual({
+      default: "naokikaneko.com",
+      template: "%s | naokikaneko.com",
+    });
   });
 
   it("uses a theme color that matches the background", () => {

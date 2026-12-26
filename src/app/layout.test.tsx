@@ -20,6 +20,9 @@ function renderLayout() {
   );
 }
 
+vi.mock("@/components/site-header", () => ({ default: () => <header>header</header> }));
+vi.mock("@/components/site-footer", () => ({ default: () => <footer>footer</footer> }));
+
 describe("RootLayout", () => {
   it("marks the document as Japanese and renders the page", () => {
     const html = renderLayout();
@@ -36,6 +39,27 @@ describe("RootLayout", () => {
 
   it("uses a theme color that matches the background", () => {
     expect(viewport.themeColor).toBe("#ffffff");
+  });
+});
+
+describe("RootLayout landmarks", () => {
+  it("places the header, the page and the footer in order", () => {
+    const html = renderLayout();
+
+    const order = ["header", "page body", "footer"].map((text) => html.indexOf(text));
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("puts a skip link to the main content before everything else", () => {
+    const html = renderLayout();
+
+    expect(html.indexOf('href="#main-content"')).toBeGreaterThan(-1);
+    expect(html.indexOf('href="#main-content"')).toBeLessThan(html.indexOf("header"));
+  });
+
+  it("makes the content wrapper a focus target for the skip link", () => {
+    expect(renderLayout()).toMatch(/<div id="main-content" tabindex="-1"/);
   });
 });
 

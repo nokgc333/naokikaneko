@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Noto_Sans_JP, Roboto } from "next/font/google";
+import SiteFooter from "@/components/site-footer";
+import SiteHeader from "@/components/site-header";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -37,7 +39,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ja"
       className={`${roboto.variable} ${notoSansJP.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {/* English, because a Japanese label would load the Japanese web font on every page. */}
+        <a
+          href="#main-content"
+          lang="en"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+        >
+          Skip to main content
+        </a>
+        <SiteHeader />
+        <div
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 px-5 pt-20 pb-10 outline-none lg:px-10"
+        >
+          {children}
+        </div>
+        <SiteFooter />
+      </body>
     </html>
   );
 }

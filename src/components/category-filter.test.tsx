@@ -68,4 +68,30 @@ describe("CategoryFilter", () => {
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByText("2025-01-01")).not.toBeInTheDocument();
   });
+
+  it("keeps the chosen order and category when the articles change to a list and back", async () => {
+    render(<CategoryFilter {...workList} hrefPrefix="/blog" cardType="blog" />);
+    const press = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+
+    await press("新しい順");
+    expect(hrefs()).toEqual(["/blog/tool-3", "/blog/tool-2", "/blog/hda-1", "/blog/tool-1"]);
+    expect(screen.queryAllByRole("paragraph")).toHaveLength(0);
+
+    await press("リスト表示");
+    await press("Tool");
+    expect(hrefs()).toEqual(["/blog/tool-3", "/blog/tool-2", "/blog/tool-1"]);
+    expect(screen.getAllByRole("paragraph")).toHaveLength(3);
+
+    await press("グリッド表示");
+    await press("古い順");
+    expect(hrefs()).toEqual(["/blog/tool-1", "/blog/tool-2", "/blog/tool-3"]);
+    expect(screen.queryAllByRole("paragraph")).toHaveLength(0);
+  });
+
+  it("offers no list or order for works", () => {
+    render(<CategoryFilter {...workList} />);
+
+    expect(screen.queryByRole("button", { name: "リスト表示" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "新しい順" })).not.toBeInTheDocument();
+  });
 });

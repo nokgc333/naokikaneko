@@ -5,7 +5,11 @@ import ContentDetail from "./content-detail";
 
 // React renders async components only on the server.
 vi.mock("./article-body", () => ({
-  default: ({ source }: { source: string }) => <div data-testid="body">{source}</div>,
+  default: ({ source, headingIds }: { source: string; headingIds?: boolean }) => (
+    <div data-testid="body" data-heading-ids={headingIds}>
+      {source}
+    </div>
+  ),
 }));
 
 const entry: ContentEntry = {
@@ -22,7 +26,7 @@ const entry: ContentEntry = {
 
 describe("ContentDetail", () => {
   it("shows the title, tags, dates and text of the entry", () => {
-    render(<ContentDetail entry={entry} />);
+    render(<ContentDetail variant="work" entry={entry} />);
 
     const main = screen.getByRole("main");
     expect(main).toContainElement(screen.getByRole("heading", { level: 1, name: "Sample" }));
@@ -32,7 +36,7 @@ describe("ContentDetail", () => {
   });
 
   it("loads the image early, because it is the largest element at the top", () => {
-    render(<ContentDetail entry={entry} />);
+    render(<ContentDetail variant="work" entry={entry} />);
 
     const image = screen.getByRole("img", { name: "Sample" });
     expect(image.getAttribute("src")).toContain("sample.png");
@@ -42,16 +46,37 @@ describe("ContentDetail", () => {
   });
 
   it("shows a placeholder for an entry without an image", () => {
-    render(<ContentDetail entry={{ ...entry, thumbnail: undefined }} />);
+    render(<ContentDetail variant="work" entry={{ ...entry, thumbnail: undefined }} />);
 
     expect(screen.getByRole("img").getAttribute("src")).toContain("placeholder.svg");
   });
 
   it("puts extra content between the tags and the text", () => {
-    render(<ContentDetail entry={entry} afterMeta={<p>extra</p>} />);
+    render(<ContentDetail variant="work" entry={entry} afterMeta={<p>extra</p>} />);
 
     const extra = screen.getByText("extra");
     expect(extra.previousElementSibling).toHaveTextContent("#alpha");
     expect(extra.nextElementSibling).toBe(screen.getByTestId("body"));
+  });
+
+  it("fits the whole image into an article and links its headings", () => {
+    render(<ContentDetail variant="article" entry={entry} sidebar={<nav aria-label="side" />} />);
+
+    const image = screen.getByRole("img", { name: "Sample" });
+    expect(image).toHaveClass("object-contain");
+    expect(image).toHaveAttribute("loading", "eager");
+    expect(image).toHaveAttribute("fetchpriority", "high");
+    expect(image).toHaveAttribute("sizes", "(min-width: 1024px) 736px, 100vw");
+    expect(screen.getByTestId("body")).toHaveAttribute("data-heading-ids", "true");
+    expect(screen.getByRole("main")).toContainElement(
+      screen.getByRole("navigation", { name: "side" }),
+    );
+  });
+
+  it("cuts the image of a work to a banner and gives its headings no address", () => {
+    render(<ContentDetail variant="work" entry={entry} />);
+
+    expect(screen.getByRole("img", { name: "Sample" })).toHaveClass("object-cover");
+    expect(screen.getByTestId("body")).toHaveAttribute("data-heading-ids", "false");
   });
 });

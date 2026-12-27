@@ -17,6 +17,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
   return (
     <ContentDetail
       entry={entry}
+      variant="work"
       afterMeta={
         entry.url ? (
           <a href={entry.url} className="mt-4 inline-block text-primary underline">

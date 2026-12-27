@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { getEntries } from "@/lib/content";
-import BlogPage from "./page";
+import BlogPage, { metadata } from "./page";
 
 describe("BlogPage", () => {
   it("shows every article, newest first", () => {
@@ -15,5 +15,9 @@ describe("BlogPage", () => {
     expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(
       articles.map((entry) => `/blog/${entry.slug}`),
     );
+  });
+
+  it("names its own address, so that search engines keep one copy", () => {
+    expect(metadata).toMatchObject({ title: "Blog", alternates: { canonical: "/blog" } });
   });
 });

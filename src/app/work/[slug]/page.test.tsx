@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getEntries, getEntry } from "@/lib/content";
 import type { ContentEntry } from "@/lib/content/schema";
-import WorkDetailPage, { generateStaticParams } from "./page";
+import WorkDetailPage, { generateMetadata, generateStaticParams } from "./page";
 
 vi.mock("@/lib/content");
 vi.mock("@/components/article-body", () => ({ default: () => null }));
@@ -19,7 +19,11 @@ const entry: ContentEntry = {
   body: "",
 };
 
-const page = (slug: string) => WorkDetailPage({ params: Promise.resolve({ slug }) });
+const props = (slug: string) => ({
+  params: Promise.resolve({ slug }),
+  searchParams: Promise.resolve({}),
+});
+const page = (slug: string) => WorkDetailPage(props(slug));
 
 beforeEach(() => {
   vi.mocked(getEntries).mockReturnValue([entry, { ...entry, slug: "other" }]);
@@ -54,5 +58,12 @@ describe("WorkDetailPage", () => {
 
   it("answers with the 404 page for an unknown work", async () => {
     await expect(page("missing")).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  });
+
+  it("describes itself to search engines", async () => {
+    expect(await generateMetadata(props("sample"))).toMatchObject({
+      title: "Sample",
+      alternates: { canonical: "/work/sample" },
+    });
   });
 });

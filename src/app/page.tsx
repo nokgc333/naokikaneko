@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import CategoryFilter from "@/components/category-filter";
 import { getEntries } from "@/lib/content";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (

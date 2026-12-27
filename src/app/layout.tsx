@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Noto_Sans_JP, Roboto } from "next/font/google";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
+import { SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -29,11 +30,20 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "naokikaneko.com",
     template: "%s | naokikaneko.com",
   },
   description: "Naoki Kaneko | Portfolio Website",
+  openGraph: {
+    siteName: "naokikaneko.com",
+    type: "website",
+    locale: "ja_JP",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -66,4 +66,14 @@ describe("WorkDetailPage", () => {
       alternates: { canonical: "/work/sample" },
     });
   });
+
+  it("carries its structured data", async () => {
+    const { container } = render(await page("sample"));
+
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(JSON.parse(script?.textContent ?? "")).toMatchObject({
+      "@type": "CreativeWork",
+      name: "Sample",
+    });
+  });
 });

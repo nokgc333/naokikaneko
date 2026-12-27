@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Noto_Sans_JP, Roboto } from "next/font/google";
+import JsonLd from "@/components/json-ld";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import { SITE_URL } from "@/lib/seo/site";
+import { buildPersonJsonLd, buildWebSiteJsonLd } from "@/lib/seo/structured-data";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -70,6 +72,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
         <SiteFooter />
+        <JsonLd data={buildWebSiteJsonLd()} />
+        <JsonLd data={buildPersonJsonLd()} />
       </body>
     </html>
   );

@@ -62,6 +62,14 @@ describe("RootLayout landmarks", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
+  it("describes the site and its author on every page", () => {
+    const types = [
+      ...renderLayout().matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g),
+    ];
+
+    expect(types.map(([, json]) => JSON.parse(json)["@type"])).toEqual(["WebSite", "Person"]);
+  });
+
   it("puts a skip link to the main content before everything else", () => {
     const html = renderLayout();
 

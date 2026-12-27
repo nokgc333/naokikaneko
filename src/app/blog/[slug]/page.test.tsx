@@ -79,4 +79,14 @@ describe("ArticlePage", () => {
       alternates: { canonical: "/blog/b" },
     });
   });
+
+  it("carries its structured data", async () => {
+    const { container } = render(await page("b"));
+
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(JSON.parse(script?.textContent ?? "")).toMatchObject({
+      "@type": "BlogPosting",
+      headline: "Title b",
+    });
+  });
 });

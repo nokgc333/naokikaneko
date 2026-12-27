@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ContentDetail from "@/components/content-detail";
+import JsonLd from "@/components/json-ld";
 import RelatedPosts from "@/components/related-posts";
 import TableOfContents from "@/components/table-of-contents";
 import { getEntries, getEntry } from "@/lib/content";
 import { extractHeadings } from "@/lib/content/toc";
 import { buildEntryMetadata } from "@/lib/seo/metadata";
+import { buildBlogPostingJsonLd } from "@/lib/seo/structured-data";
 
 const RELATED_POST_COUNT = 5;
 
@@ -30,15 +32,18 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
     .slice(0, RELATED_POST_COUNT);
 
   return (
-    <ContentDetail
-      entry={entry}
-      variant="article"
-      sidebar={
-        <>
-          <RelatedPosts posts={relatedPosts} />
-          <TableOfContents headings={extractHeadings(entry.body)} />
-        </>
-      }
-    />
+    <>
+      <JsonLd data={buildBlogPostingJsonLd(entry)} />
+      <ContentDetail
+        entry={entry}
+        variant="article"
+        sidebar={
+          <>
+            <RelatedPosts posts={relatedPosts} />
+            <TableOfContents headings={extractHeadings(entry.body)} />
+          </>
+        }
+      />
+    </>
   );
 }

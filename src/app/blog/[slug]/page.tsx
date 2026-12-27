@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ContentDetail from "@/components/content-detail";
 import RelatedPosts from "@/components/related-posts";
 import TableOfContents from "@/components/table-of-contents";
 import { getEntries, getEntry } from "@/lib/content";
 import { extractHeadings } from "@/lib/content/toc";
+import { buildEntryMetadata } from "@/lib/seo/metadata";
 
 const RELATED_POST_COUNT = 5;
 
@@ -11,7 +13,11 @@ export function generateStaticParams() {
   return getEntries("blog").map((entry) => ({ slug: entry.slug }));
 }
 
-export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  return buildEntryMetadata("blog", (await params).slug);
+}
+
+export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const entry = getEntry("blog", slug);
 

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import About from "./page";
+import About, { metadata } from "./page";
 
 describe("About", () => {
   it("introduces the author under one main heading", () => {
@@ -31,5 +31,9 @@ describe("About", () => {
 
     const link = screen.getByRole("link", { name: /@/ });
     expect(link.getAttribute("href")).toBe(`mailto:${link.textContent?.replace(/^\S+ /, "")}`);
+  });
+
+  it("names its own address, so that search engines keep one copy", () => {
+    expect(metadata).toMatchObject({ title: "About", alternates: { canonical: "/about" } });
   });
 });

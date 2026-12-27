@@ -1,12 +1,18 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ContentDetail from "@/components/content-detail";
 import { getEntries, getEntry } from "@/lib/content";
+import { buildEntryMetadata } from "@/lib/seo/metadata";
 
 export function generateStaticParams() {
   return getEntries("work").map((entry) => ({ slug: entry.slug }));
 }
 
-export default async function WorkDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
+  return buildEntryMetadata("work", (await params).slug);
+}
+
+export default async function WorkDetailPage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
   const entry = getEntry("work", slug);
 

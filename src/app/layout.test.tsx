@@ -44,6 +44,10 @@ describe("RootLayout", () => {
     });
   });
 
+  it("resolves addresses against the public site", () => {
+    expect(String(metadata.metadataBase)).toBe("https://naokikaneko.com/");
+  });
+
   it("uses a theme color that matches the background", () => {
     expect(viewport.themeColor).toBe("#ffffff");
   });

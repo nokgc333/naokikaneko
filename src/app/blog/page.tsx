@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import CategoryFilter from "@/components/category-filter";
 import { getEntries } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: "Blog",
+  description: "Naoki Kaneko | Tech Blog",
+  alternates: { canonical: "/blog" },
+};
 
 export default function BlogPage() {
   return (

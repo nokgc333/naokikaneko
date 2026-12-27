@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getEntries, getEntry } from "@/lib/content";
 import type { ContentEntry } from "@/lib/content/schema";
-import ArticlePage, { generateStaticParams } from "./page";
+import ArticlePage, { generateMetadata, generateStaticParams } from "./page";
 
 vi.mock("@/lib/content");
 vi.mock("@/components/article-body", () => ({ default: () => null }));
@@ -20,7 +20,11 @@ const make = (slug: string): ContentEntry => ({
 
 const articles = ["a", "b", "c", "d", "e", "f", "g"].map(make);
 
-const page = (slug: string) => ArticlePage({ params: Promise.resolve({ slug }) });
+const props = (slug: string) => ({
+  params: Promise.resolve({ slug }),
+  searchParams: Promise.resolve({}),
+});
+const page = (slug: string) => ArticlePage(props(slug));
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -67,5 +71,12 @@ describe("ArticlePage", () => {
 
   it("answers with the 404 page for an unknown article", async () => {
     await expect(page("missing")).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  });
+
+  it("describes itself to search engines", async () => {
+    expect(await generateMetadata(props("b"))).toMatchObject({
+      title: "Title b",
+      alternates: { canonical: "/blog/b" },
+    });
   });
 });

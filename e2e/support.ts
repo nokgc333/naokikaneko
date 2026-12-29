@@ -18,6 +18,11 @@ export { expect };
 
 export const paths = ["/", "/about", "/blog", "/blog/mdx-markdown-differences", "/work/pipeboard"];
 export const missing = "/this-page-does-not-exist";
+export const valid = {
+  name: "Taro Yamada",
+  email: "taro@example.com",
+  message: "Hello from the end-to-end test",
+};
 
 /** Reads the article files, so publishing one never breaks a test. */
 export function entries(collection: "work" | "blog") {
@@ -31,6 +36,23 @@ export function entries(collection: "work" | "blog") {
         path: `/${collection}/${file.replace(/\.mdx?$/, "")}`,
       };
     });
+}
+
+export async function openForm(page: Page, path = "/about") {
+  await page.goto(path);
+  await page.getByRole("button", { name: "お問い合わせを開く" }).click();
+  await expect(page.getByRole("button", { name: "閉じる" })).toBeVisible();
+  await expect(page.getByLabel("本文")).toBeVisible();
+}
+
+export async function fillForm(page: Page) {
+  for (const [label, value] of [
+    ["個人・法人名", valid.name],
+    ["メールアドレス", valid.email],
+    ["本文", valid.message],
+  ]) {
+    await page.getByLabel(label).fill(value);
+  }
 }
 
 /** Submits the open form empty and waits for all three messages. */

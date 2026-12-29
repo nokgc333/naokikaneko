@@ -22,6 +22,7 @@ function renderLayout() {
 
 vi.mock("@/components/site-header", () => ({ default: () => <header>header</header> }));
 vi.mock("@/components/site-footer", () => ({ default: () => <footer>footer</footer> }));
+vi.mock("@/components/contact-widget", () => ({ default: () => <aside>widget</aside> }));
 
 describe("RootLayout", () => {
   it("marks the document as Japanese and renders the page", () => {
@@ -54,10 +55,10 @@ describe("RootLayout", () => {
 });
 
 describe("RootLayout landmarks", () => {
-  it("places the header, the page and the footer in order", () => {
+  it("places the header, the page, the footer and the contact panel in order", () => {
     const html = renderLayout();
 
-    const order = ["header", "page body", "footer"].map((text) => html.indexOf(text));
+    const order = ["header", "page body", "footer", "widget"].map((text) => html.indexOf(text));
     expect(order.every((index) => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });

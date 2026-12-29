@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Noto_Sans_JP, Roboto } from "next/font/google";
+import ContactWidget from "@/components/contact-widget";
 import JsonLd from "@/components/json-ld";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
         <SiteFooter />
+        <ContactWidget />
         <JsonLd data={buildWebSiteJsonLd()} />
         <JsonLd data={buildPersonJsonLd()} />
       </body>

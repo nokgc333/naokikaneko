@@ -4,6 +4,7 @@
 # generated files
 /.next/
 /coverage
+/.lighthouseci/
 /playwright-report/
 /test-results/
 *.tsbuildinfo

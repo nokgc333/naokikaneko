@@ -6,3 +6,5 @@ content
 package-lock.json
 next-env.d.ts
 *.md
+playwright-report
+test-results

@@ -109,4 +109,48 @@ describe("handleContactRequest", () => {
     expect(await response.text()).not.toContain("provider down");
     errorSpy.mockRestore();
   });
+
+  it.each([new Error("socket closed"), undefined])(
+    "answers 500 when the sender throws %s",
+    async (reason) => {
+      send.mockRejectedValue(reason);
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const response = await handleContactRequest(request(valid), send);
+
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({ error: "メール送信に失敗しました" });
+      expect(errorSpy).toHaveBeenCalledOnce();
+      errorSpy.mockRestore();
+    },
+  );
+
+  it("answers 500 when the provider does not reply within 10 seconds", async () => {
+    vi.useFakeTimers();
+    send.mockReturnValue(new Promise(() => {}));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const answered = vi.fn();
+
+    const pending = handleContactRequest(request(valid), send).then((response) => {
+      answered();
+      return response;
+    });
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(send).toHaveBeenCalledOnce();
+    expect(answered).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect((await pending).status).toBe(500);
+    errorSpy.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it("leaves no timer behind once the message is sent", async () => {
+    vi.useFakeTimers();
+
+    await handleContactRequest(request(valid), send);
+
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
+  });
 });

@@ -9,6 +9,7 @@ import { getClientIp } from "@/lib/security/client-ip";
 import { BodyTooLargeError, readLimitedText } from "@/lib/security/request-body";
 
 const MAX_BODY_BYTES = 16 * 1024;
+const SEND_TIMEOUT_MS = 10_000;
 
 export type SendMail = (mail: ContactMail, apiKey: string) => Promise<{ error: unknown }>;
 
@@ -16,6 +17,28 @@ const sendWithResend: SendMail = async (mail, apiKey) => {
   const { error } = await new Resend(apiKey).emails.send(mail);
   return { error };
 };
+
+/** Stops waiting for a silent provider. The message may still arrive after the visitor sees an error. */
+async function sendInTime(
+  send: SendMail,
+  mail: ContactMail,
+  apiKey: string,
+): Promise<{ error: unknown }> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`No reply within ${SEND_TIMEOUT_MS} ms`)),
+      SEND_TIMEOUT_MS,
+    );
+  });
+  try {
+    return await Promise.race([send(mail, apiKey), timeout]);
+  } catch (cause) {
+    return { error: new Error("Sending failed", { cause }) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function respond(body: ContactResponseBody, status: number): Response {
   return Response.json(body, { status });
@@ -65,9 +88,10 @@ export async function handleContactRequest(
     return respond({ error: CONTACT_ERROR_MESSAGES.sendFailed }, 500);
   }
 
-  const { error } = await send(buildContactMail(body.data, env.value), env.value.RESEND_API_KEY);
+  const mail = buildContactMail(body.data, env.value);
+  const { error } = await sendInTime(send, mail, env.value.RESEND_API_KEY);
   if (error) {
-    console.error("[api/contact] The mail provider refused the message:", error);
+    console.error("[api/contact] The mail provider did not accept the message:", error);
     return respond({ error: CONTACT_ERROR_MESSAGES.sendFailed }, 500);
   }
   return respond({ ok: true }, 200);

@@ -1,7 +1,7 @@
 # ADR-0008: Checks before a commit, required checks and pinned major versions
 
 - Status: accepted
-- Code: `.husky/`, `.lintstagedrc.json`, `.secretlintrc.json`, `.github/workflows/`, `package.json`
+- Code: `.husky/`, `.lintstagedrc.json`, `.secretlintrc.json`, `.github/workflows/`, `.github/dependabot.yml`, `package.json`
 
 ## Context
 
@@ -27,7 +27,13 @@ Two rulesets on GitHub:
 - The exception exists for saves from the content manager. Changes to the code always go through a pull request.
 - The required checks are lint, types, unit tests, build, end-to-end tests, performance budgets, dependency audit, dependency review, CodeQL and the title of the pull request.
 
-### Major versions that are held back
+### Dependency updates
+
+- Dependabot looks for new versions of the npm packages and the GitHub Actions every Monday. Minor and patch versions of npm packages come as one pull request, to keep the number of reviews small.
+- An update is merged only when it passes the same checks as any other change.
+- Renovate can be configured in more detail, but it needs a GitHub App. Dependabot is already part of GitHub.
+
+### Versions that are held back
 
 | Package | Version | Reason |
 |---|---|---|

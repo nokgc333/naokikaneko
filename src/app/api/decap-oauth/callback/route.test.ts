@@ -13,7 +13,8 @@ const githubAnswers = (body: unknown) => fetchMock.mockResolvedValue({ json: asy
 
 /** Runs the popup page's script with a stand-in window and reports what it does. */
 function runPopup(html: string) {
-  const script = /<script>([\s\S]*)<\/script>/.exec(html)?.[1] ?? "";
+  const { scripts } = new DOMParser().parseFromString(html, "text/html");
+  expect(scripts).toHaveLength(1);
   const listeners = new Set<(event: { origin: string }) => void>();
   const popup = {
     opener: { postMessage: vi.fn() },
@@ -23,7 +24,7 @@ function runPopup(html: string) {
     removeEventListener: (_: string, listener: (event: { origin: string }) => void) =>
       listeners.delete(listener),
   };
-  new Function("window", script)(popup);
+  new Function("window", scripts[0].text)(popup);
   return { popup, answerFrom: (origin: string) => listeners.forEach((run) => run({ origin })) };
 }
 

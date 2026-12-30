@@ -22,7 +22,9 @@ describe("RelatedPosts", () => {
     const [first, second] = screen.getAllByRole("link");
     expect(first).toHaveAttribute("href", "/blog/a");
     expect(first).toHaveTextContent("2025-06-01Title a");
-    expect(screen.getByRole("img", { name: "Title a" }).getAttribute("src")).toContain("a.png");
+    const image = screen.getByRole("img", { name: "Title a" });
+    expect(image.getAttribute("src")).toContain("a.png");
+    expect(image).toHaveAttribute("sizes", "143px");
     expect(second).toHaveAttribute("href", "/blog/b");
     expect(screen.getByRole("img", { name: "Title b" }).getAttribute("src")).toContain(
       "placeholder.svg",

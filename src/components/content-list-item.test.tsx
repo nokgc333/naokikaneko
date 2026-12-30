@@ -23,7 +23,9 @@ describe("ContentListItem", () => {
     expect(link).toHaveAttribute("href", "/blog/sample");
     expect(link).toContainElement(screen.getByRole("heading", { level: 2, name: "Sample" }));
     expect(link).toHaveTextContent("Description#Next.js#TypeScript2025-06-01");
-    expect(screen.getByRole("img", { name: "Sample" }).getAttribute("src")).toContain("sample.png");
+    const image = screen.getByRole("img", { name: "Sample" });
+    expect(image.getAttribute("src")).toContain("sample.png");
+    expect(image).toHaveAttribute("sizes", "(min-width: 640px) 267px, 120px");
   });
 
   it("shows a placeholder for an article without an image", () => {

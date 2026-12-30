@@ -27,6 +27,7 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
                   src={post.thumbnail ?? "/images/placeholder.svg"}
                   alt={post.title}
                   fill
+                  sizes="143px"
                   className="object-cover"
                 />
               </div>

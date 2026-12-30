@@ -18,6 +18,7 @@ export default function ContentListItem({ entry, href }: ContentListItemProps) {
           src={entry.thumbnail ?? "/images/placeholder.svg"}
           alt={entry.title}
           fill
+          sizes="(min-width: 640px) 267px, 120px"
           className="object-cover"
         />
       </div>

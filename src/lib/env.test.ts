@@ -37,6 +37,13 @@ describe("loadContactMailEnv", () => {
     if (!result.ok) expect(result.missing).toEqual(["RESEND_API_KEY"]);
   });
 
+  it("treats a value of only spaces as unset", () => {
+    const result = loadContactMailEnv({ ...CONTACT_ENV, RESEND_API_KEY: "  \n" });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.missing).toEqual(["RESEND_API_KEY"]);
+  });
+
   it("reports ADMIN_EMAIL as invalid, distinct from missing, when it is not an email address", () => {
     const result = loadContactMailEnv({
       ...CONTACT_ENV,

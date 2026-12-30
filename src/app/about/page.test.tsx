@@ -36,4 +36,11 @@ describe("About", () => {
   it("names its own address, so that search engines keep one copy", () => {
     expect(metadata).toMatchObject({ title: "About", alternates: { canonical: "/about" } });
   });
+
+  it("marks no Japanese text as English", () => {
+    const { container } = render(<About />);
+
+    for (const element of container.querySelectorAll('[lang="en"]'))
+      expect(element.textContent).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+  });
 });

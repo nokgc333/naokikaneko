@@ -48,9 +48,7 @@ export default function About() {
           </h2>
           <ul className="list-disc space-y-1 pl-5">
             {skills.map((skill) => (
-              <li key={skill} lang="en">
-                {skill}
-              </li>
+              <li key={skill}>{skill}</li>
             ))}
           </ul>
         </section>
@@ -61,9 +59,7 @@ export default function About() {
           </h2>
           <ul className="list-disc space-y-1 pl-5">
             {certifications.map((certification) => (
-              <li key={certification} lang="en">
-                {certification}
-              </li>
+              <li key={certification}>{certification}</li>
             ))}
           </ul>
         </section>

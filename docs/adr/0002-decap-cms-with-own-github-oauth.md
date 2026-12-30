@@ -18,6 +18,7 @@ Articles should be editable in a browser. The site has no database, and a login 
   - The `state` is compared in constant time. Its cookie is `HttpOnly`, `SameSite=Lax`, limited to the login path, `Secure` over HTTPS, and expires after 10 minutes.
   - Both routes are rate limited, separately from the contact form ([ADR-0003](0003-in-memory-rate-limiting.md)).
   - The token is sent only to a window of this site's origin.
+- The editor script can use that token, so the page loads one exact version of it with an `integrity` hash. The browser refuses the script if the CDN returns anything else.
 
 ## Consequences
 
@@ -25,7 +26,8 @@ Articles should be editable in a browser. The site has no database, and a login 
 - Bad: a save lands on `main` without a pull request, so a local `main` can fall behind. Start every branch from the latest `main`.
 - Bad: Decap drops frontmatter fields that its configuration does not list. `cms-config.test.ts` fails when the configuration and the schema differ.
 - The real GitHub login is not part of the automated tests, which replace GitHub's answers.
-- `/admin` is outside the Content Security Policy, because it loads the editor from a CDN.
+- `/admin` and the files below it are outside the Content Security Policy, because the page loads the editor from a CDN.
+- Bad: Dependabot does not see the editor version. To update it, change the version in `public/admin/index.html` and replace the hash with the output of `curl -s <script URL> | openssl dgst -sha384 -binary | openssl base64 -A`.
 
 ## Alternatives
 

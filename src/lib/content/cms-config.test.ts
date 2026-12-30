@@ -36,6 +36,18 @@ describe.each(["work", "blog"])("content manager settings for %s", (name) => {
   });
 });
 
+describe("content manager page", () => {
+  it("loads one exact version of the editor and lets the browser verify it", () => {
+    const html = fs.readFileSync(path.join(process.cwd(), "public/admin/index.html"), "utf-8");
+    const scripts = [...new DOMParser().parseFromString(html, "text/html").scripts];
+
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0].src).toMatch(/^https:\/\/unpkg\.com\/decap-cms@\d+\.\d+\.\d+\/dist\//);
+    expect(scripts[0].getAttribute("integrity")).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/);
+    expect(scripts[0].getAttribute("crossorigin")).toBe("anonymous");
+  });
+});
+
 describe("content manager settings", () => {
   it("log in through the site's own origin, so the popup can answer the editor", () => {
     expect(setting("base_url")).toBe(SITE_URL);

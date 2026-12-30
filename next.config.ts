@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
     const isDev = process.env.NODE_ENV !== "production";
 
     // The content manager loads its script from a CDN, which this policy would block.
-    return [{ source: "/((?!admin).*)", headers: buildSecurityHeaders({ isDev }) }];
+    return [{ source: "/((?!admin(?:/|$)).*)", headers: buildSecurityHeaders({ isDev }) }];
   },
 };
 

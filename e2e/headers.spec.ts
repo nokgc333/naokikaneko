@@ -35,6 +35,12 @@ for (const path of [
     }
   });
 }
+test("headers on a path that only starts like the content manager", async ({ request }) => {
+  const response = await request.get("/administrator");
+  expect(response.status()).toBe(404);
+  for (const [name, value] of Object.entries(headers))
+    expect(response.headers()[name], name).toMatch(value);
+});
 for (const path of [...paths, missing]) {
   test(`CSP permits page and form on ${path}`, async ({ page }) => {
     const violations: string[] = [];
